@@ -1,0 +1,714 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\setlength{\emergencystretch}{1.6em}
+\hypersetup{pdftitle={Which sets of integers are coalescence sets of finite Markov chains?},
+  pdfauthor={Yitzchak Shmalo}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{example}{Example}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{section}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Prob}{\mathbf P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Aff}{\operatorname{Aff}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spn}{\operatorname{span}}
+
+\title{Which sets of integers are coalescence sets\\ of finite Markov chains?}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of
+Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel.}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A grand coupling of an irreducible stochastic matrix $P$ on a finite set runs the chain from all starting points at
+once by means of independent random maps. The number of classes into which the trajectories coalesce is almost surely
+constant, and $K(P)$ denotes the set of its values over all grand couplings of $P$. Grimmett and Holmes asked whether
+$K(P)$ can be determined from $P$. We determine which sets occur: a finite nonempty set of positive integers equals
+$K(P)$ for some irreducible $P$ if and only if its least element divides all the others. The proof of sufficiency
+constructs a chain on a grid whose invariant law is generic subject to having uniform coordinates. We also show that the
+sets obtained from matrices with equal rows are the finite nonempty sets closed under taking divisors, using a theorem of
+Luongo. Deciding whether a given integer belongs to $K(P)$ is NP-complete, and an explicit description of $K(P)$ remains open.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 60J10, 20M20, 68Q17.
+
+\noindent\textit{Keywords.} Markov chain, grand coupling, coalescence, coupling from the past, transformation semigroup.
+
+\section{Introduction}\label{sec:intro}
+
+This section states the question, recalls what was known, and gives the results.
+
+\subsection{The setting and the question}
+Let $S$ be a finite set with $n$ elements and let $P=(P_{ij})_{i,j\in S}$ be an irreducible stochastic matrix with
+invariant law $\pi$. All $\pi_s$ are positive, and we write $\pi(B)=\sum_{s\in B}\pi_s$ for $B\subseteq S$. A
+\emph{grand coupling} of $P$ is a probability measure $\mu$ on the set of maps $f\colon S\to S$ with
+\[
+ \mu\{f: f(i)=j\}=P_{ij}\qquad(i,j\in S).
+\]
+The set of grand couplings of $P$ is $\cL_P$. Let $F_1,F_2,\dots$ be independent random maps with law $\mu$ and put
+\[
+ G_t=F_t\circ F_{t-1}\circ\dots\circ F_1 ,\qquad X^i_t=G_t(i).
+\]
+Each $X^i$ is a Markov chain with transition matrix $P$ started at $i$, and two of these chains stay together once they
+have met. We write $i\sim j$ if $X^i_t=X^j_t$ for some $t$. The classes of this random equivalence relation are the
+\emph{coalescence classes}. Their number is almost surely equal to a constant $k(\mu)$~\cite[Lemma~2]{GH1}.
+Following Grimmett and Holmes~\cite{GH1,GH2} we put
+\[
+ K(P)=\{k(\mu):\mu\in\cL_P\}.
+\]
+The case $k(\mu)=1$ is the one needed for coupling from the past.
+
+Grimmett and Holmes asked the following~\cite[Question~3.3]{GH2}. ``(1) Can we determine the set $K(P)$ for given $P$?
+(2) Which $\mu\in\cL_P$ have $k(\mu)=1$?'' They also posed three more specific problems. Here $\mathcal P_S$ is the set of irreducible
+stochastic matrices on $S$, $\mathbb Q$ is the law of the matrix obtained by dividing the rows of a matrix of independent
+uniform variables on $(0,1)$ by their sums, and $P_n$ is the $n\times n$ matrix with all entries $1/n$.
+\begin{itemize}
+\item[] Open problem 3.8. ``Is it true that $K(P)=\{1\}$ for $\mathbb Q$-a.e.\ $P$?''
+\item[] Open problem 3.11. ``For given $P\in\mathcal P_S$, is the set of cardinalities (possibly with repetition) of
+coalescing classes a deterministic set?''
+\item[] Section 6. ``We do not know whether $K(P_n)=\{\ell:\ell\mid n\}$ when $n>4$.''
+\end{itemize}
+These three have been answered by others, as we describe next. This paper is about Question 3.3(1), and it answers a
+weaker question, namely which sets are of the form $K(P)$.
+
+\subsection{What was known}\label{sec:known}
+Grimmett and Holmes proved that $n\in K(P)$ if and only if $P$ is doubly stochastic~\cite[Theorem~4]{GH1}, that
+$1\in K(P)$ if and only if $P$ is aperiodic, and that if $P$ has period $d$ then $d\in K(P)$ and $d\le k$ for every
+$k\in K(P)$~\cite[Theorem~3.13]{GH2}. They showed that $K(P_n)$ contains all divisors of $n$~\cite[Theorem~7]{GH1}, with
+equality for $n\le4$, and gave matrices with $K(P)=\{1,3\}$ on three states and $K(P)=\{1,2,4\}$ on four
+states~\cite[Examples~3 and~4]{GH1}.
+
+The basic constraint is that the coalescence classes of a grand coupling with $k(\mu)=k$ all have $\pi$-mass exactly
+$1/k$. In the study of road colourings Friedman proved this for two maps chosen with probability $1/2$
+each~\cite[Theorem~2.1]{Friedman}, and Yano proved it for general $\mu$ when the chain is aperiodic and comes from a graph
+with constant outdegree~\cite[Theorem~4.1 of the arXiv version]{Yano}. Steinberg proved it for transitive transformation
+monoids~\cite[Theorem~10.4]{Steinberg}, and Chemnitz, Engel and Olic\'on-M\'endez for irreducible positive recurrent
+chains on countable sets~\cite[Proposition~3.14]{CEM}. A proof in the present setting is in Luongo~\cite[Theorem~4.2]{Luongo}.
+We state the consequence for $K(P)$~\cite[Corollary~3.15]{CEM} for later use:
+\begin{equation}\label{eq:split}
+ \text{if }k\in K(P),\text{ then }S\text{ splits into }k\text{ sets of }\pi\text{-mass }1/k .
+\end{equation}
+
+Several results follow quickly from equal mass and are also known. All of the following are in Luongo's
+paper~\cite{Luongo}. For almost every $P$ with a given strongly connected support of period $d$ one has $K(P)=\{d\}$~\cite[Theorem~6.1]{Luongo},
+and this answers Open problem 3.8~\cite[Corollary~6.2]{Luongo}. The present author~\cite{Shmalo} gave another proof of the answer to that
+problem, by showing that the matrices with $K(P)\ne\{1\}$ lie in finitely many affine hyperplanes. An independent note~\cite{DE} also gives such conditions: a $k\in K(P)$ with $k\ge2$ forces $k-1$ independent affine
+equations on $P$, taken from a finite list. If $P$ is doubly stochastic,
+then every $k\in K(P)$ divides $n$~\cite[Corollary~4.3]{Luongo}, and so $K(P_n)$ is the set of divisors of $n$~\cite[Corollary~6.6]{Luongo}. If all rows of $P$
+are equal to a positive vector $\pi$, then the converse of \eqref{eq:split} holds~\cite[Theorem~6.3]{Luongo}:
+\begin{equation}\label{eq:equalrows}
+ K(P)=\{k\ge1: S\text{ splits into }k\text{ sets of }\pi\text{-mass }1/k\}.
+\end{equation}
+Gusev and Pribavkina had a closely related construction for colourings of digraphs~\cite[Theorem~8]{GP}. The answer to Open
+problem 3.11 is negative. The first counterexample is due to Kabbash~\cite{Kabbash}, who also reports a computer enumeration showing that six
+states are needed. Luongo gave another counterexample and a proof without a computer that six states are needed~\cite[Theorem~1.1]{Luongo}.
+
+\subsection{Results}
+The main result says which sets occur. To our knowledge it is new.
+
+\begin{theorem}\label{thm:occur}
+A finite nonempty set $K$ of positive integers equals $K(P)$ for some irreducible stochastic matrix $P$ on some finite
+set if and only if $\min K$ divides every element of $K$. If $\min K=1$, then $P$ can be taken with all entries positive.
+\end{theorem}
+
+So an aperiodic chain can have any finite set containing $1$ as its coalescence set. In particular $K(P)$ need not contain the
+divisors of its elements: both $\{1,4\}$ and $\{1,3,4\}$ occur.
+
+The proofs use two constraints on $K(P)$ beyond \eqref{eq:split}. Vectors in $\RR^S$ are regarded as functions on $S$, and $P$ acts on them by
+$(Pu)(x)=\sum_yP_{xy}u(y)$. We write $\one_B$ for the indicator of $B$ and $\one=\one_S$.
+
+\begin{theorem}\label{thm:given}
+Let $P$ be an irreducible stochastic matrix on $S$ and let $k\in K(P)$.
+\begin{enumerate}
+\item[\textup{(a)}] The period of $P$ divides $k$.
+\item[\textup{(b)}] If $1<k<n$, there is a linear subspace $U$ of $\RR^S$ with $\one\in U$, $PU\subseteq U$ and
+$2\le\dim U\le n-1$ that is spanned by indicators of sets of $\pi$-mass $1/k$.
+\end{enumerate}
+\end{theorem}
+
+Part (a) is a short consequence of equal mass and sharpens the inequality $d\le k$ of Grimmett and Holmes. In part (b), $U$ is
+the span of the indicators of the possible coalescence classes. Invariant subspaces of $\RR^S$ are a standard tool for transformation
+monoids~\cite{Steinberg}. Here (b) is used to rule out values of $k$ that \eqref{eq:split} and (a) allow. The three conditions together are not sufficient for $k\in K(P)$. An example on four states is
+given at the end of \cref{sec:given}.
+
+\begin{corollary}\label{cor:consequences}
+Let $P$ be an irreducible doubly stochastic $n\times n$ matrix.
+\begin{enumerate}
+\item[\textup{(a)}] If $n$ is prime, then $K(P)=\{1,n\}$ when $P$ is aperiodic, and $K(P)=\{n\}$ otherwise.
+\item[\textup{(b)}] If $n\ge2$, then $K(P)=\{1,n\}$ for Lebesgue almost every such $P$.
+\end{enumerate}
+\end{corollary}
+
+Part (a) is immediate from the results quoted above; compare~\cite[Theorem~10.7]{Steinberg} for a version about transformation monoids. Part (b) is a quick consequence of \cref{thm:given}(b), and also of the affine
+conditions in~\cite{Luongo,Shmalo,DE}, as we explain after its proof. It shows that
+almost all doubly stochastic matrices belong to the exceptional set in Open problem 3.8.
+
+For matrices with equal rows, $K(P)$ is given by \eqref{eq:equalrows}. The sets in a splitting can be merged in groups, so $K(P)$ then contains all divisors of its elements. The next
+theorem says that this is the only restriction.
+
+\begin{theorem}\label{thm:equal}
+The sets $K(P)$, where $P$ runs over the matrices whose rows are all equal to one positive probability vector, are exactly the
+finite nonempty sets of positive integers that contain all divisors of their elements.
+\end{theorem}
+
+The last two results concern the computation of $K(P)$ for a given $P$. By a $k$-partition of $S$ we mean a partition into $k$ nonempty
+blocks. For a partition $Q$ of $S$ and a map $f\colon S\to S$, let $f^{-1}Q$ be the partition of $S$ into the nonempty sets
+among $f^{-1}(B)$, $B\in Q$. For a nonempty family $\cQ$ of $k$-partitions put
+\[
+ \cG(\cQ)=\{f\colon S\to S: f^{-1}Q\in\cQ\text{ for all }Q\in\cQ\},\qquad
+ \cL_P(\cQ)=\{\mu\in\cL_P:\supp\mu\subseteq\cG(\cQ)\}.
+\]
+The set $\cL_P(\cQ)$ is a polytope, possibly empty.
+
+\begin{proposition}\label{prop:procedure}
+Let $P$ be irreducible and $1\le k\le n$. Then $k\in K(P)$ if and only if there is a nonempty family $\cQ$ of $k$-partitions
+of $S$ such that $\cL_P(\cQ)$ is nonempty and some $\mu\in\cL_P(\cQ)$ of maximal support satisfies $k(\mu)=k$.
+\end{proposition}
+
+There are finitely many families $\cQ$, so \cref{prop:procedure} gives a finite procedure, but the number of families is doubly exponential in $n$. The next
+statement places the problem more precisely.
+
+\begin{proposition}\label{prop:complexity}
+The following problem is NP-complete: given an irreducible stochastic matrix $P$ with rational entries and an integer $k\ge1$, decide whether $k\in K(P)$. It is
+NP-complete already for $k=2$ and matrices with equal rows.
+\end{proposition}
+
+D'Angeli and Rodaro proved a related result for colourings. They showed that it is NP-complete to decide whether a primitive digraph with constant outdegree has a
+colouring that is not synchronizing~\cite{DR}. They also showed that it is strongly NP-complete to decide whether a list of positive integers can be divided into two or more groups with equal
+sums~\cite[Theorem~5.1]{DR}. By \eqref{eq:equalrows} it is therefore strongly NP-hard to decide whether $K(P)\ne\{1\}$, already for matrices with equal rows.
+The hardness in \cref{prop:complexity} is a direct consequence of \eqref{eq:equalrows}. The part that needs an argument is
+that a short certificate exists, since a grand coupling can charge $n^n$ maps.
+
+\subsection{Organisation}
+\Cref{sec:rank} contains the lemmas on maps of least rank that are used throughout. \Cref{tab:results} says where each result is proved. \Cref{sec:occur}
+ends with an example on twelve states. The notation is collected in a table on the last page.
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Result & What it says & Proof\\
+\midrule
+\cref{thm:occur} & which sets occur as $K(P)$ & \cref{sec:occur}\\
+\cref{thm:given} & two constraints on the elements of $K(P)$ & \cref{sec:given}\\
+\cref{cor:consequences} & doubly stochastic matrices & (a) \cref{sec:given}, (b) \cref{sec:occur}\\
+\cref{thm:equal} & which sets occur for matrices with equal rows & \cref{sec:occur}, Step 5\\
+\cref{prop:procedure} & a finite procedure for $k\in K(P)$ & \cref{sec:two}\\
+\cref{prop:complexity} & deciding $k\in K(P)$ is NP-complete & \cref{sec:two}\\
+\bottomrule
+\end{tabular}
+\caption{The results and where they are proved.}\label{tab:results}
+\end{table}
+
+\section{Maps of least rank}\label{sec:rank}
+
+The rank of a map $g\colon S\to S$ is $|g(S)|$, and $\ker g$ denotes the partition of $S$ into the nonempty fibres
+$g^{-1}(y)$. Fix an irreducible $P$ and $\mu\in\cL_P$, and let $\Sigma$ be the semigroup generated by $\supp\mu$, that is, the set of
+all compositions $f_t\circ\dots\circ f_1$ with $t\ge1$ and $f_1,\dots,f_t\in\supp\mu$. Grimmett and Holmes
+proved~\cite[Theorem~3(a)]{GH1} that
+\begin{equation}\label{eq:rank}
+ k(\mu)=\min\{\rank g: g\in\Sigma\}.
+\end{equation}
+The reason is as follows. The rank of a composition is at most the rank of any of its factors. Choose a word
+$f_1,\dots,f_t$ in $\supp\mu$ whose composition has the least rank $k$. Almost surely this word occurs somewhere in the
+sequence $F_1,F_2,\dots$ as a run of consecutive terms, and from then on $\rank G_t=k$. If $\rank G_T=k$ and $t\ge T$, then
+$F_t\circ\dots\circ F_{T+1}$ is injective on $G_T(S)$, so $\ker G_t=\ker G_T$. Hence the coalescence classes are the
+blocks of $\ker G_T$, and there are $k$ of them.
+
+Put $k=k(\mu)$ and
+\[
+ \cA=\{g(S): g\in\Sigma,\ \rank g=k\},\qquad \cQ=\{\ker g: g\in\Sigma,\ \rank g=k\}.
+\]
+The facts in the first lemma are standard; compare~\cite{Friedman,Yano,Luongo}. Parts (iii) and (iv) are not needed later and are included to explain what $\cA$ and $\cQ$ describe.
+
+\begin{lemma}\label{lem:ideal}
+\begin{enumerate}
+\item[\textup{(i)}] Every $A\in\cA$ has $k$ points and meets every block of every $Q\in\cQ$ in exactly one point.
+\item[\textup{(ii)}] If $f\in\supp\mu$, $A\in\cA$ and $Q\in\cQ$, then $f(A)\in\cA$ and $f^{-1}Q\in\cQ$.
+\item[\textup{(iii)}] The union of the sets in $\cA$ is $S$.
+\item[\textup{(iv)}] The partition of $S$ into coalescence classes is almost surely an element of $\cQ$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $A=g(S)$ and $Q=\ker h$, where $g,h\in\Sigma$ have rank $k$. The map $h\circ g$ belongs to $\Sigma$, so its rank is at
+least $k$, and it is at most $\rank g=k$. Thus $|h(A)|=k=|A|$ and $h$ is injective on $A$. Therefore $A$ has at
+most one point in each block of $Q$. Since $A$ has $k$ points and $Q$ has $k$ blocks, there is exactly one point of $A$ in each block.
+
+(ii) Let $A=g(S)$ and $Q=\ker h$ as before. Then $f(A)=(f\circ g)(S)$. The blocks of $f^{-1}Q$ are the nonempty sets
+$f^{-1}(h^{-1}(y))=(h\circ f)^{-1}(y)$, so $f^{-1}Q=\ker(h\circ f)$. Both $f\circ g$ and $h\circ f$ belong to $\Sigma$ and have rank at most $k$,
+hence rank $k$.
+
+(iii) Let $V$ be the union of the sets in $\cA$; it is not empty. By (ii), $f(V)\subseteq V$ for every $f\in\supp\mu$. If $i\in V$ and
+$j\notin V$, then $P_{ij}=\mu\{f:f(i)=j\}=0$. As $P$ is irreducible, $V=S$.
+
+(iv) By the argument after \eqref{eq:rank}, there is almost surely a finite $T$ with $\rank G_T=k$, and the partition into coalescence
+classes is $\ker G_T$. Since $G_T\in\Sigma$, this partition is in $\cQ$.
+\end{proof}
+
+\begin{lemma}[equal mass; Friedman, Yano, Steinberg, Luongo]\label{lem:mass}
+Every block $B$ of every $Q\in\cQ$ has $\pi(B)=1/k$.
+\end{lemma}
+
+In this form the lemma is~\cite[Theorem~4.2]{Luongo}, where a short proof can be found. For its history see \cref{sec:known}. The idea is that the image of a
+set $A\in\cA$ under $G_t$ always has exactly one point in $B$, so that the law at time $t$ of the chain started uniformly on $A$ gives $B$ the mass $1/k$ for
+every~$t$. The averages of these laws over $t$ converge to $\pi$, also when $P$ is periodic.
+
+\begin{lemma}[invariant space]\label{lem:space}
+Let $U$ be the linear span of the vectors $\one_B$, where $B$ runs over all blocks of all $Q\in\cQ$. Then $\one\in U$, $PU\subseteq U$, and
+\begin{equation}\label{eq:count}
+ \sum_{a\in A}u(a)=k\sum_{s\in S}\pi_su(s)\qquad(u\in U,\ A\in\cA).
+\end{equation}
+If $k<n$, then $U\ne\RR^S$.
+\end{lemma}
+
+\begin{proof}
+The indicators of the blocks of one $Q\in\cQ$ add up to $\one$, so $\one\in U$. Let $B$ be a block of $Q\in\cQ$. For $x\in S$,
+\[
+ (P\one_B)(x)=\sum_{y\in B}P_{xy}=\mu\{f:f(x)\in B\}=\sum_{f\in\supp\mu}\mu(f)\,\one_{f^{-1}(B)}(x).
+\]
+By \cref{lem:ideal}(ii), $f^{-1}Q\in\cQ$ for $f\in\supp\mu$. This partition has $k$ blocks, so none of the $k$ sets $f^{-1}(B')$, $B'\in Q$, is empty,
+and $f^{-1}(B)$ is one of its blocks. Therefore $P\one_B\in U$, and $PU\subseteq U$ by linearity. For $u=\one_B$ the left side of
+\eqref{eq:count} is $|A\cap B|=1$ by \cref{lem:ideal}(i), and the right side is $k\,\pi(B)=1$ by \cref{lem:mass}. Both sides are linear in $u$, so
+\eqref{eq:count} holds on $U$.
+
+Suppose that $U=\RR^S$, and take any $A\in\cA$. Applying \eqref{eq:count} to $u=\one_{\{s\}}$ gives $\one_A(s)=k\pi_s>0$ for every $s\in S$. Hence
+$A=S$ and $k=|A|=n$.
+\end{proof}
+
+\section{Constraints for a given matrix}\label{sec:given}
+
+We derive \cref{thm:given} from the lemmas of \cref{sec:rank}, and then \cref{cor:consequences}(a).
+
+\begin{proof}[Proof of \cref{thm:given}]
+Let $\mu\in\cL_P$ with $k(\mu)=k$, and let $\cA$, $\cQ$, $\Sigma$ and $U$ be as in \cref{sec:rank}.
+
+(a) Let $d$ be the period and let $S_0,\dots,S_{d-1}$ be the cyclic classes, with indices modulo $d$, so that $P_{ij}>0$ and $i\in S_r$ imply $j\in S_{r+1}$.
+Since the chain at time $t+1$ is in $S_{r+1}$ exactly when it is in $S_r$ at time $t$, invariance of $\pi$ gives $\pi(S_{r+1})=\pi(S_r)$. So
+$\pi(S_r)=1/d$ for all $r$. If $f\in\supp\mu$, then $P_{i,f(i)}\ge\mu(f)>0$ for all $i$, so $f(S_r)\subseteq S_{r+1}$. A
+composition of $t$ maps from $\supp\mu$ sends $S_r$ into $S_{r+t}$. Hence states in different cyclic classes have different images
+under every map in $\Sigma$, and each block of a partition $Q\in\cQ$ lies in one cyclic class. Fix $Q\in\cQ$. The class $S_0$ is the union of some
+number $m\ge1$ of blocks of $Q$, each of mass $1/k$ by \cref{lem:mass}. Therefore $1/d=m/k$, that is, $k=dm$.
+
+(b) Take $U$ from \cref{lem:space}. It contains $\one$, is invariant under $P$, and is spanned by indicators of sets of mass $1/k$. Since $k<n$, it is not
+all of $\RR^S$, so $\dim U\le n-1$. Since $k>1$, a block $B$ of some $Q\in\cQ$ is a nonempty proper subset of $S$. Then $\one_B$ and $\one$ are
+linearly independent and $\dim U\ge2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:consequences}\textup{(a)}]
+Every element of $K(P)$ divides $n$ by~\cite[Corollary~4.3]{Luongo}, so $K(P)\subseteq\{1,n\}$. Since $P$ is doubly stochastic, $n\in K(P)$ by~\cite[Theorem~4]{GH1}. By~\cite[Theorem~3.13]{GH2},
+$1\in K(P)$ if and only if $P$ is aperiodic.
+\end{proof}
+
+Part (b) of \cref{cor:consequences} is proved after \cref{lem:generic}.
+
+\begin{example}[the conditions are not sufficient]
+Let $S=\{1,-1\}^2$ and, for $x=(x_1,x_2)$ and $y=(y_1,y_2)$,
+\[
+ P_{xy}=\tfrac1{16}\,(4+x_2y_1+x_1y_2+x_1y_1y_2).
+\]
+The entries are at least $1/16$ and all row and column sums are $1$, so $P$ is doubly stochastic and has period $1$. Let $\chi_1,\chi_2$ be the coordinate functions on $S$. Then
+\begin{equation}\label{eq:four}
+ P\chi_1=\tfrac14\chi_2,\qquad P\chi_2=\tfrac14\chi_1,\qquad P(\chi_1\chi_2)=\tfrac14\chi_1 .
+\end{equation}
+For $k=2$ all conditions hold. The set $S$ splits into two halves, the period divides $2$, and the span of $\one$, $\chi_1$ and $\chi_2$ is invariant, has dimension $3=n-1$ and is spanned by
+indicators of halves.
+
+Nevertheless $2\notin K(P)$. Suppose that $k(\mu)=2$ for some $\mu\in\cL_P$, and let $\cQ$ and $U$ be as in \cref{sec:rank}. By \cref{lem:mass} the elements of $\cQ$ are partitions of $S$ into two
+halves. There are three of these, given by the signs of $\chi_1$, $\chi_2$ and $\chi_1\chi_2$. By \cref{lem:space}, $U$ is invariant and $\dim U\le3$. If $U$
+contained $\chi_1\chi_2$, then by \eqref{eq:four} it would contain $\chi_1$ and $\chi_2$ and have dimension $4$. So $\cQ$ contains only partitions given by $\chi_1$ or $\chi_2$, and
+by \eqref{eq:four} it contains both. Let $f\in\supp\mu$. By \cref{lem:ideal}(ii), each of $\chi_1\circ f$ and $\chi_2\circ f$ is one of $\pm\chi_1$, $\pm\chi_2$. Their product is
+$\pm\one$ or $\pm\chi_1\chi_2$, and in all cases $\sum_{x\in S}\chi_1(x)\,(\chi_1\chi_2)(f(x))=0$. Averaging over $\mu$ gives $\sum_x\chi_1(x)\,(P(\chi_1\chi_2))(x)=0$. By \eqref{eq:four} this
+sum equals $\sum_x\tfrac14\chi_1(x)^2=1$, a contradiction. Since $P$ is aperiodic and doubly stochastic, $K(P)=\{1,4\}$.
+\end{example}
+
+\section{Which sets occur}\label{sec:occur}
+
+\begin{proof}[Proof of \cref{thm:occur}, necessity]
+Let $P$ be irreducible with period $d$. Then $d\in K(P)$ by~\cite[Theorem~3.13]{GH2}; the coupling in which the images $f(i)$, $i\in S$, are independent has the
+cyclic classes as its coalescence classes. By \cref{thm:given}(a), $d$ divides every element of $K(P)$. So $d=\min K(P)$, and $\min K(P)$ divides
+every element of $K(P)$. Also $K(P)\subseteq\{1,\dots,n\}$ is finite.
+\end{proof}
+
+We now prove sufficiency, first for $\min K=1$. If $K=\{1\}$, take $n=1$ and $P=(1)$. Otherwise write
+\[
+ K=\{1,k_1,\dots,k_m\},\qquad m\ge1,\quad k_j\ge2\text{ distinct}.
+\]
+The idea is to put on the grid $\{1,\dots,k_1\}\times\dots\times\{1,\dots,k_m\}$ a chain whose $j$th coordinate is itself a Markov chain with a generic doubly
+stochastic matrix, while the invariant law is generic subject to its coordinates being uniform.
+
+\subsection*{Step 1. Generic doubly stochastic matrices}
+Let $\Aff_k$ be the affine space of real $k\times k$ matrices whose rows and columns all sum to $1$. It contains the permutation matrices. The set of
+doubly stochastic matrices is convex and has nonempty interior in $\Aff_k$, since the matrix with all entries $1/k$ is an interior point. Lebesgue measure on
+doubly stochastic matrices refers to $\Aff_k$. Almost every doubly stochastic matrix has positive entries.
+
+\begin{lemma}\label{lem:generic}
+Let $k\ge2$. For Lebesgue almost every doubly stochastic $k\times k$ matrix $L$ there is no linear subspace $U$ of $\RR^k$ that is spanned by vectors with
+entries in $\{0,1\}$ and satisfies $\one\in U$, $1<\dim U<k$ and $LU\subseteq U$.
+\end{lemma}
+
+\begin{proof}
+There are finitely many subspaces $U$ that are spanned by $0/1$ vectors and satisfy $\one\in U$ and $1<\dim U<k$. Fix one. The set
+$W=\{L\in\Aff_k:LU\subseteq U\}$ is an affine subspace of $\Aff_k$. We show that $W\ne\Aff_k$. Suppose $W=\Aff_k$. Then every permutation matrix maps $U$
+into itself. Since $\dim U>1$, there is $u\in U$ with $u_a\ne u_b$ for some $a,b$. Exchanging the coordinates $a$ and $b$ of $u$ gives a vector $u'\in U$, and
+\[
+ u-u'=(u_a-u_b)(e_a-e_b),
+\]
+where $e_1,\dots,e_k$ is the standard basis. So $e_a-e_b\in U$. Applying permutation matrices we get $e_i-e_j\in U$ for all $i\ne j$. These vectors
+together with $\one$ span $\RR^k$, which contradicts $\dim U<k$. Hence $W$ is a proper affine subspace and has measure zero in $\Aff_k$. The union over the
+finitely many $U$ also has measure zero.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:consequences}\textup{(b)}]
+Almost every doubly stochastic $P$ has positive entries and the property in \cref{lem:generic} with $k=n$. For such $P$ we have $1\in K(P)$ because $P$ is
+aperiodic, and $n\in K(P)$ because $P$ is doubly stochastic. If there were $k\in K(P)$ with $1<k<n$, then \cref{thm:given}(b) would give a $P$-invariant space
+spanned by $0/1$ vectors that contains $\one$ and has dimension between $2$ and $n-1$, contrary to the choice of $P$.
+\end{proof}
+
+\Cref{cor:consequences}(b) also follows from the affine conditions in~\cite{Luongo,Shmalo,DE}. Each of these papers shows that if $k\in K(P)$ and $k\ge2$, then
+\[
+ \sum_{x\in R}\sum_{y\in C}P_{xy}=1
+\]
+for some set $R\subseteq S$ with $k$ elements and some nonempty proper subset $C$ of $S$. If $k<n$, then $R$ is also a nonempty proper subset. The left side then takes different values at different permutation matrices, so for given
+$R$ and $C$ the equation defines a proper affine subspace of $\Aff_n$. There are finitely many pairs $(R,C)$.
+
+For each $j$ we fix a doubly stochastic $k_j\times k_j$ matrix $L_j$ with positive entries and with the property in \cref{lem:generic}.
+
+\subsection*{Step 2. The state space and the matrix}
+Let $S=\{1,\dots,k_1\}\times\dots\times\{1,\dots,k_m\}$, write $x=(x_1,\dots,x_m)$ for its elements, and let $N=|S|=k_1\cdots k_m$. For $1\le j\le m$ and
+$1\le s\le k_j$ let
+\[
+ C_{j,s}=\{x\in S:x_j=s\}.
+\]
+Let $\cF_j$ be the space of functions on $S$ that depend on $x_j$ only; it is spanned by the indicators of $C_{j,1},\dots,C_{j,k_j}$. Let
+\[
+ M(x,y)=\prod_{j=1}^mL_j(x_j,y_j),
+\]
+a doubly stochastic matrix, and let $\upsilon$ be the row vector with all entries $1/N$, so that $\upsilon M=\upsilon$. Let $H$ be the space of row vectors
+$w\in\RR^S$ with
+\[
+ \sum_{x\in C_{j,s}}w(x)=0\qquad\text{for all }j\text{ and }s .
+\]
+In other words, $H$ is the orthogonal complement of $\cF_1+\dots+\cF_m$. If $w\in H$, then $wM\in H$, because
+\[
+ \sum_{y\in C_{j,s}}(wM)(y)=\sum_{x\in S}w(x)L_j(x_j,s)=\sum_{r=1}^{k_j}L_j(r,s)\sum_{x\in C_{j,r}}w(x)=0 .
+\]
+For $w\in H$ and $\eps>0$ put $h=w-wM\in H$ and, writing $P(x,y)$ for $P_{xy}$,
+\begin{equation}\label{eq:defP}
+ P(x,y)=M(x,y)+\eps h(y),\qquad \pi=\upsilon+\eps w .
+\end{equation}
+All entries of $M$ and $\upsilon$ are positive, so for given $w$ there is $\eps_0>0$ such that $P$ and $\pi$ have positive entries for $0<\eps<\eps_0$. We assume this from now
+on. The entries of $w$ and of $h$ sum to zero. Hence the rows of $P$ sum to $1$, $\pi$ is a probability vector, and
+\[
+ \pi P=\pi M+\eps h=\upsilon+\eps wM+\eps(w-wM)=\pi .
+\]
+So $\pi$ is the invariant law of $P$. Since $h\in H$, we also have
+\begin{equation}\label{eq:marginal}
+ \sum_{y\in C_{j,s}}P(x,y)=\sum_{y\in C_{j,s}}M(x,y)=L_j(x_j,s)\qquad(x\in S).
+\end{equation}
+Consequently, if $g\in\cF_j$ is given by $g(x)=\gamma(x_j)$, then $(Pg)(x)=(L_j\gamma)(x_j)$. Thus $P$ maps $\cF_j$ into itself and acts there as $L_j$. In the same way
+$w\in H$ gives
+\begin{equation}\label{eq:cylmass}
+ \pi\{x:x_j\in T\}=|T|/k_j\qquad(T\subseteq\{1,\dots,k_j\}).
+\end{equation}
+We call a set of the form $\{x:x_j\in T\}$, with $T$ a nonempty proper subset of $\{1,\dots,k_j\}$, a \emph{cylinder} in coordinate $j$.
+
+\subsection*{Step 3. The choice of \texorpdfstring{$w$ and $\eps$}{w and epsilon}}
+Consider the subsets $B$ of $S$ with $\one_B\notin\cF_1+\dots+\cF_m$. For each of them $\{w\in H:\sum_{x\in B}w(x)=0\}$ is a proper subspace of $H$, since
+$\cF_1+\dots+\cF_m$ is the orthogonal complement of $H$. There are finitely many such $B$, and a real vector space is not a finite union of proper
+subspaces. So we can choose $w\in H$ with $\sum_{x\in B}w(x)\ne0$ for all of them. (If $m=1$, then $H=\{0\}$, there are no such sets $B$, and $P=L_1$.) For each such
+$B$ and each $k\in\{1,\dots,N\}$ the equation
+\[
+ \pi(B)=\frac{|B|}N+\eps\sum_{x\in B}w(x)=\frac1k
+\]
+holds for at most one $\eps$. We choose $\eps\in(0,\eps_0)$ different from these finitely many values. Then
+\begin{equation}\label{eq:only}
+ B\subseteq S,\quad \pi(B)=\tfrac1k\text{ with }1\le k\le N\quad\Longrightarrow\quad \one_B\in\cF_1+\dots+\cF_m .
+\end{equation}
+
+\begin{lemma}\label{lem:cylinder}
+If $B$ is a nonempty proper subset of $S$ and $\one_B\in\cF_1+\dots+\cF_m$, then $B$ is a cylinder in exactly one coordinate.
+\end{lemma}
+
+\begin{proof}
+Write $\one_B(x)=g_1(x_1)+\dots+g_m(x_m)$. Suppose that two of the functions $g_j$, say $g_1$ and $g_2$, are not constant. Fix the coordinates other than $x_1$ and
+$x_2$, and choose two values of $x_1$ at which $g_1$ differs by $a\ne0$ and two values of $x_2$ at which $g_2$ differs by $b\ne0$. At the four resulting points
+$\one_B$ takes the values $c$, $c+a$, $c+b$ and $c+a+b$ for some $c$. All four are $0$ or $1$. If $c=0$, then $a=b=1$ and $c+a+b=2$. If $c=1$, then $a=b=-1$ and
+$c+a+b=-1$. Both are impossible. So at most one $g_j$ is not constant. As $B$ is nonempty and proper, exactly one is not constant, and $B$ is a cylinder in this
+coordinate. A function that depends on $x_i$ only and also on $x_j$ only, with $i\ne j$, is constant, so $B$ is not a cylinder in another coordinate.
+\end{proof}
+
+\subsection*{Step 4. The coalescence set of \texorpdfstring{$P$ is $K$}{P is K}}
+
+\emph{The number $1$ belongs to $K(P)$.} All entries of $P$ are positive, so $P$ is aperiodic and~\cite[Theorem~3.13]{GH2} applies.
+
+\emph{Each $k_j$ belongs to $K(P)$.} Fix $j$. By Birkhoff's theorem (see~\cite[Theorem~2.6]{GH2}), $L_j$ is a convex combination of permutation matrices, so
+there is a random permutation $\sigma$ of $\{1,\dots,k_j\}$ with $\Prob(\sigma(r)=s)=L_j(r,s)$ for all $r,s$. Given $\sigma$, choose the images $f(x)$, $x\in S$,
+independently, with
+\[
+ \Prob(f(x)=y\mid\sigma)=\frac{P(x,y)}{L_j(x_j,\sigma(x_j))}\qquad\text{for }y\in C_{j,\sigma(x_j)} .
+\]
+These numbers sum to $1$ by \eqref{eq:marginal}. For all $x,y\in S$,
+\[
+ \Prob(f(x)=y)=\Prob(\sigma(x_j)=y_j)\,\frac{P(x,y)}{L_j(x_j,y_j)}=P(x,y),
+\]
+so the law $\mu$ of $f$ is a grand coupling of $P$. Every $f\in\supp\mu$ maps $C_{j,1},\dots,C_{j,k_j}$ into $k_j$ different sets of this family. The same holds for all
+compositions, so every element of $\Sigma$ has rank at least $k_j$. On the other hand, take a permutation $\sigma$ that has positive probability and a
+point $y^{(s)}\in C_{j,\sigma(s)}$ for each $s$. Since $P$ has positive entries, with positive probability $f(x)=y^{(s)}$ for all $s$ and all $x\in C_{j,s}$. This $f$ has rank
+$k_j$. By \eqref{eq:rank}, $k(\mu)=k_j$.
+
+\emph{There are no other elements.} Let $k\in K(P)$ with $k\ge2$, let $\mu\in\cL_P$ with $k(\mu)=k$, and let $\cA$, $\cQ$ and $U$ be as in \cref{sec:rank}. Let $B$ be a
+block of some $Q\in\cQ$. It is a nonempty proper subset of $S$, and $\pi(B)=1/k$ by \cref{lem:mass}. By \eqref{eq:only} and \cref{lem:cylinder}, $B$ is a
+cylinder in exactly one coordinate. Let $J$ be the set of coordinates that occur in this way as $B$ runs over all blocks of all $Q\in\cQ$. For $j\in J$ let $U_j\subseteq\cF_j$ be
+the span of the indicators of those blocks that are cylinders in coordinate $j$. Then $U=\sum_{j\in J}U_j$. Fix $j\in J$. We show in four steps that $k=k_j$.
+
+(1) \emph{$k$ divides $k_j$, and $\one\in U_j$.} Let $Q\in\cQ$ have a block $\{x_j\in T\}$. If another block of $Q$ were a cylinder $\{x_i\in T'\}$ with $i\ne j$, the two blocks
+would have a common point, because $x_i$ and $x_j$ can be chosen independently of each other. So all blocks of $Q$ are cylinders in coordinate $j$. Their indicators
+belong to $U_j$ and add up to $\one$, so $\one\in U_j$. By \eqref{eq:cylmass}, $|T|/k_j=1/k$, that is, $k_j=k|T|$.
+
+(2) \emph{$U\cap\cF_j=U_j$.} The inclusion $\supseteq$ is clear. Let $u\in U\cap\cF_j$ and write $u=\sum_{i\in J}u_i$ with $u_i\in U_i$. The function
+$v=u-u_j=\sum_{i\in J,\,i\ne j}u_i$ depends on $x_j$ only, by its first expression, and does not depend on $x_j$, by its second. So $v$ is constant. By (1), $v\in U_j$,
+and $u=u_j+v\in U_j$.
+
+(3) \emph{$U_j=\cF_j$.} By \cref{lem:space}, $PU\subseteq U$, and $P\cF_j\subseteq\cF_j$ by Step~2. With (2) we get $PU_j\subseteq U\cap\cF_j=U_j$. Identify $\cF_j$ with $\RR^{k_j}$.
+Then $U_j$ becomes a subspace of $\RR^{k_j}$ that is spanned by $0/1$ vectors, contains $\one$ by (1), and is mapped into itself by $L_j$. Its dimension is at
+least $2$, since it contains the indicator of a nonempty proper subset as well as $\one$. By the choice of $L_j$ its dimension is $k_j$.
+
+(4) \emph{$k_j$ divides $k$.} By (3), the indicator of $C_{j,1}$ belongs to $U$. Take any $A\in\cA$. By \eqref{eq:count} and \eqref{eq:cylmass},
+\[
+ |A\cap C_{j,1}|=k\,\pi(C_{j,1})=\frac k{k_j}.
+\]
+The left side is an integer, so $k_j$ divides $k$.
+
+By (1) and (4), $k=k_j$. Therefore $K(P)=\{1,k_1,\dots,k_m\}=K$, and all entries of $P$ are positive. This proves \cref{thm:occur} when $\min K=1$.
+
+\subsection*{Step 5. Proof of \texorpdfstring{\cref{thm:equal}}{Theorem 4}}
+Let $P$ have all rows equal to $\pi$. The set $K(P)$ is nonempty and contained in $\{1,\dots,n\}$. If $S$ splits into $k$ sets of mass $1/k$ and $\ell$ divides $k$, then merging these sets in groups of
+$k/\ell$ gives a splitting into $\ell$ sets of mass $1/\ell$. By \eqref{eq:equalrows}, $K(P)$ contains all divisors of its elements.
+
+Conversely, let $D$ be a finite nonempty set of positive integers that contains all divisors of its elements. Then $1\in D$. If $D=\{1\}$, take $n=1$. Otherwise let $k_1,\dots,k_m$ be the
+elements of $D$ that are at least $2$, and let $\pi=\upsilon+\eps w$ be a law on $S$ as in Step~3 for these numbers. Let $P$ be the matrix with all rows equal to $\pi$. By \eqref{eq:equalrows}, $K(P)$ is the set of $k$ such that $S$ splits into $k$ sets of mass $1/k$. By \eqref{eq:cylmass} the sets $C_{j,1},\dots,C_{j,k_j}$ have mass $1/k_j$, so
+$k_j\in K(P)$ for each $j$, and $1\in K(P)$. For the other inclusion, let $k\ge2$ and let $Q$ be a splitting of $S$ into $k$ sets of mass $1/k$. Here $k\le N$, so by \eqref{eq:only} and
+\cref{lem:cylinder} each set in $Q$ is a cylinder. As in (1) of Step~4, all of them are cylinders in the same coordinate $j$, and $k$ divides $k_j$. Since $k_j\in D$, also $k\in D$.
+Hence $K(P)=D$. \qed
+
+\subsection*{The case \texorpdfstring{$\min K=d>1$}{min K = d > 1}}
+Suppose that $d=\min K$ divides every element of $K$. Write $K=\{dk':k'\in K'\}$. Then $\min K'=1$, and by what has been proved there is an irreducible matrix $P'$ on a
+finite set $S'$ with $K(P')=K'$. Let $S=\{0,1,\dots,d-1\}\times S'$ and let $P$ be the transition matrix of the chain that moves
+\begin{align*}
+ (r,x)&\to(r+1,x) &&\text{with probability }1,\text{ if }0\le r<d-1,\\
+ (d-1,x)&\to(0,y) &&\text{with probability }P'_{xy}.
+\end{align*}
+Since $P'$ is irreducible, so is $P$. We call $r$ the level of $(r,x)$.
+
+Let $\mu\in\cL_P$. If $f\in\supp\mu$, then $P(z,f(z))>0$ for all $z\in S$, so
+\begin{equation}\label{eq:levels}
+ f(r,x)=(r+1,x)\ (0\le r<d-1),\qquad f(d-1,x)=(0,g(x))
+\end{equation}
+for a map $g\colon S'\to S'$. The law $\mu'$ of $g$ under $\mu$ is a grand coupling of $P'$. Conversely, every $\mu'\in\cL_{P'}$ gives a grand coupling $\mu$ of $P$ by
+\eqref{eq:levels}. So $\mu\mapsto\mu'$ is a bijection from $\cL_P$ to $\cL_{P'}$.
+
+Let $F_1,F_2,\dots$ be independent with law $\mu$, and let $g_t$ be the map on $S'$ that belongs to $F_t$ by \eqref{eq:levels}. The $g_t$ are independent with law $\mu'$. All trajectories
+move up one level modulo $d$ at each step, so trajectories started on different levels never meet. A trajectory started on level $r$ is on level $r+t-1$ modulo
+$d$ just before $F_t$ is applied. Its $S'$-coordinate changes only at the times with $r+t-1\equiv d-1$, that is, $t\equiv-r\pmod d$. These are the times $t\equiv d-r$, that is,
+$t_q=qd-r$, $q=1,2,\dots$, and after the $q$th of them the coordinate of the trajectory started at $(r,x)$ is
+\[
+ g_{t_q}\circ\dots\circ g_{t_1}(x).
+\]
+Hence the trajectories started on level $r$ coalesce into $k(\mu')$ classes almost surely. There are $d$ levels, so $k(\mu)=d\,k(\mu')$, and
+$K(P)=\{dk':k'\in K(P')\}=K$. This completes the proof of \cref{thm:occur}.\qed
+
+\subsection*{An example}
+We give a matrix with $K(P)=\{1,3,4\}$ on twelve states. Let $S=\{1,2,3\}\times\{1,2,3,4\}$ and
+\[
+ L_1=\frac1{12}\begin{pmatrix}5&4&3\\3&5&4\\4&3&5\end{pmatrix},\qquad
+ L_2=\frac1{20}\begin{pmatrix}6&5&5&4\\4&6&5&5\\5&4&4&7\\5&5&6&4\end{pmatrix}.
+\]
+Let $\pi$ be given by \cref{tab:pi}. Its row sums are $1/3$ and its column sums are $1/4$.
+\begin{table}[ht]
+\centering
+\begin{tabular}{c@{\qquad}rrrr}
+\toprule
+$2208\,\pi(x_1,x_2)$ & $x_2=1$ & $x_2=2$ & $x_2=3$ & $x_2=4$\\
+\midrule
+$x_1=1$ & 167 & 225 & 265 & 79\\
+$x_1=2$ & 94 & 214 & 202 & 226\\
+$x_1=3$ & 291 & 113 & 85 & 247\\
+\bottomrule
+\end{tabular}
+\caption{The invariant law in the example.}\label{tab:pi}
+\end{table}
+With $\eps w=\pi-\upsilon$, the matrix in \eqref{eq:defP} is
+\[
+ P(x,y)=L_1(x_1,y_1)L_2(x_2,y_2)+\pi(y)-(\pi M)(y),
+\]
+since $\upsilon M=\upsilon$. The program \texttt{check.py} that accompanies this paper verifies three facts in exact rational arithmetic: $L_1$ and $L_2$ have the property in
+\cref{lem:generic}; all entries of $P$ are positive; and among the $2^{12}$ subsets of $S$, the nonempty proper ones of mass $1/k$ with $2\le k\le12$ are all
+cylinders. These are the only properties of $L_j$, $w$ and $\eps$ that Step~4 uses, so $K(P)=\{1,3,4\}$. The number $2$ is excluded only through $L_2$, since the sets
+$\{x_2\in T\}$ with $|T|=2$ do have mass $1/2$. By \eqref{eq:equalrows}, the matrix with all rows equal to the same $\pi$ has coalescence set $\{1,2,3,4\}$.
+
+\section{Deciding membership in \texorpdfstring{$K(P)$}{K(P)}}\label{sec:two}
+
+\begin{proof}[Proof of \cref{prop:procedure}]
+If the condition holds, then $k\in K(P)$ by definition. Conversely, let $\mu\in\cL_P$ with $k(\mu)=k$, and let $\cQ$ be the family of kernels in \cref{sec:rank}. It is a nonempty
+family of $k$-partitions, and $\supp\mu\subseteq\cG(\cQ)$ by \cref{lem:ideal}(ii). So $\mu\in\cL_P(\cQ)$.
+
+The set $\cL_P(\cQ)$ is convex, and the support of a proper convex combination of measures is the union of their supports. As there are finitely many possible supports,
+there is $\mu^*\in\cL_P(\cQ)$ whose support contains the supports of all members of $\cL_P(\cQ)$; these are the members of maximal support. Let $\mu^*$ be any of them, and let
+$\Sigma$ and $\Sigma^*$ be the semigroups generated by $\supp\mu$ and $\supp\mu^*$. Since $\supp\mu\subseteq\supp\mu^*$, we have $\Sigma\subseteq\Sigma^*$, and \eqref{eq:rank} gives
+$k(\mu^*)\le k(\mu)=k$.
+
+For the opposite inequality, note that $(f\circ g)^{-1}Q=g^{-1}(f^{-1}Q)$ for all maps $f,g$ and partitions $Q$. Hence $\cG(\cQ)$ is closed under composition and
+$\Sigma^*\subseteq\cG(\cQ)$. Let $g\in\Sigma^*$ and $Q\in\cQ$. The partition $g^{-1}Q$ belongs to $\cQ$ and so has $k$ blocks. Therefore $g(S)$ meets all $k$ blocks of $Q$, and
+$\rank g\ge k$. By \eqref{eq:rank}, $k(\mu^*)\ge k$. So $k(\mu^*)=k$.
+\end{proof}
+
+For the proof of \cref{prop:complexity} we recall how the least rank is computed. Let $E$ be a nonempty set of maps $S\to S$ and let $\Sigma_E$ be the semigroup generated by $E$. Call a pair of
+distinct states $a,b$ \emph{mergeable} if $g(a)=g(b)$ for some $g\in\Sigma_E$. There are $n(n-1)/2$ pairs, so a shortest composition of maps from $E$ that merges a given
+mergeable pair has at most $n(n-1)/2$ factors, and it is found by a shortest path search in the graph of pairs. Start with $A=S$. While $A$ contains a mergeable pair,
+replace $A$ by its image under a shortest composition that merges such a pair. Each replacement makes $A$ smaller, so there are at most $n-1$ of them. If $S$ has no mergeable pair, then
+all maps in $\Sigma_E$ are injective and the least rank in $\Sigma_E$ is $n=|S|$. Otherwise the final set is $A=g(S)$ for some $g\in\Sigma_E$ that is a composition of at most
+$(n-1)\cdot n(n-1)/2\le n^3$ factors. Every $h\in\Sigma_E$ is injective on $A$, so $\rank h\ge|A|$. In both cases the final $|A|$ is the least rank in $\Sigma_E$.
+
+\begin{proof}[Proof of \cref{prop:complexity}]
+\emph{The problem is in NP.} Suppose that $k=k(\mu)$ with $\mu\in\cL_P$. By \eqref{eq:rank} and the preceding paragraph with $\supp\mu$ in place of $E$, there is a nonempty set $E\subseteq\supp\mu$ with
+$|E|\le n^3$ such that the least rank in $\Sigma_E$ is $k$. (If no pair is mergeable, any one-point set $E\subseteq\supp\mu$ will do.) We claim that there is $\mu'\in\cL_P$ with
+\[
+ E\subseteq\supp\mu'\subseteq\supp\mu,\qquad|\supp\mu'|\le n^3+n^2 .
+\]
+For a map $f$ let $M_f$ be the matrix with entries $1$ at the positions $(i,f(i))$ and $0$ elsewhere, so that $P=\sum_f\mu(f)M_f$. Let $0<c<\min_{f\in E}\mu(f)$. The matrix
+\[
+ P-c\sum_{f\in E}M_f=\sum_f\bigl(\mu(f)-c\,\one_E(f)\bigr)M_f
+\]
+is a combination of the matrices $M_f$, $f\in\supp\mu$, with nonnegative coefficients. By Carath\'eodory's theorem for cones in a space of dimension $n^2$, it is also a combination of at most
+$n^2$ of them with nonnegative coefficients. Adding $c\sum_{f\in E}M_f$ we get $P=\sum_f\mu'(f)M_f$ with $\mu'\ge0$ and with support as claimed. Each row of $M_f$ has sum $1$, so the total mass
+of $\mu'$ is $1$ and $\mu'\in\cL_P$. The semigroup generated by $\supp\mu'$ contains $\Sigma_E$ and is contained in the one generated by $\supp\mu$, and the least rank is $k$ in both. By \eqref{eq:rank}, $k(\mu')=k$.
+
+The certificate is the set $E'=\supp\mu'$, a list of at most $n^3+n^2$ maps. To check it, one computes the least rank in $\Sigma_{E'}$ as above and compares it with $k$. One then decides by linear programming
+whether $P=\sum_{f\in E'}\lambda_fM_f$ has a solution with all $\lambda_f>0$, by maximising $\min_f\lambda_f$. Both can be done in polynomial time. If the certificate passes, then
+$\lambda$ is a grand coupling with support $E'$, and $k\in K(P)$ by \eqref{eq:rank}.
+
+\emph{The problem is NP-hard.} In the partition problem one is given positive integers $a_1,\dots,a_n$ and asks whether some of them add up to half of the total $a=a_1+\dots+a_n$. This is NP-complete~\cite{Karp}. Let all rows of
+$P$ be equal to $(a_1/a,\dots,a_n/a)$. By \eqref{eq:equalrows}, $2\in K(P)$ if and only if the answer to the partition problem is yes.
+\end{proof}
+
+\section*{Open problems}
+\begin{enumerate}
+\item Is there an explicit description of $K(P)$ in terms of $P$? The conditions \eqref{eq:split} and \cref{thm:given} are necessary for $k\in K(P)$, but the example at the end of \cref{sec:given} shows that they are not sufficient.
+The lemmas of \cref{sec:rank} pass from a coupling to a splitting of $S$ and an invariant space. We know how to go back only when $P$ has equal rows or preserves the functions of a
+coordinate, as in Step~4 of \cref{sec:occur}. By \cref{prop:complexity} a description that can be checked in polynomial time is not to be expected.
+\item Question 3.3(2) of Grimmett and Holmes: which $\mu\in\cL_P$ have $k(\mu)=1$? \Cref{thm:given} and \eqref{eq:split} involve $P$ only. They can show that all $\mu\in\cL_P$ have $k(\mu)=1$, but they do not
+separate two couplings of the same matrix.
+\item Given $K$ as in \cref{thm:occur}, what is the least number of states of a matrix $P$ with $K(P)=K$? For $K=\{d,dk_1,\dots,dk_m\}$ with distinct $k_j\ge2$ our construction uses
+$d\,k_1\cdots k_m$ states, since each $k_j$ gets its own coordinate. For $K=\{1,3,4\}$ this is $12$. At least $6$ are needed. To see this, join a block of a splitting into three sets to a block of a splitting into four sets when they meet. Equal mass shows
+that a component of this graph with $a$ blocks of the first kind and $b$ of the second has $a/3=b/4$, so the graph is connected. It has $7$ vertices, hence at least $6$ edges, and each edge needs a state
+of its own. We do not know the least number.
+\item Which sets are coalescence sets of reversible chains? The period is then $1$ or $2$, so $\min K\le2$. Matrices with equal rows are reversible, so the sets in \cref{thm:equal}
+occur. The term $\eps h(y)$ in \eqref{eq:defP} destroys detailed balance in general even if all $L_j$ are symmetric, so Step~2 of \cref{sec:occur} gives no answer for other sets.
+\item Which sets are coalescence sets of doubly stochastic matrices on $n$ states? They contain $n$ and consist of divisors of $n$. By \cref{cor:consequences} the set $\{1,n\}$ occurs, and for $P_n$ all divisors
+occur. The construction in \cref{sec:occur} does not apply, because it needs an invariant law that is not uniform to exclude splittings that are not cylinders.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+The question studied here is due to G.~R.~Grimmett and M.~Holmes.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement
+No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the
+Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through
+its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This work is part of the author's research project on AI systems proving mathematical problems. Claude Opus 5.6 (Anthropic) found and wrote the proofs, and wrote the text and the program
+\texttt{check.py}. A second Claude pass checked the proofs in the note from which the paper was written; that note did not contain \cref{prop:complexity}. A third pass, which was given only the
+paper and the program, derived all proofs again, found no error in them, and found the example at the end of \cref{sec:given}. No mathematician has read the proofs. The checks are not peer review or formal verification.
+The question is due to Grimmett and Holmes. The equal mass theorem is due to Friedman, Yano, Steinberg and the other authors named in \cref{sec:known}, and the theorem on matrices with equal rows, on which
+\cref{thm:equal,prop:complexity} depend, is due to Luongo. The author is responsible for the content of the paper.
+
+\begin{thebibliography}{99}
+\bibitem{CEM} R.~Chemnitz, M.~Engel and G.~Olic\'on-M\'endez, \emph{Random attractors on countable state spaces}, Electron. J. Probab. 30 (2025), article 127, 1--25.
+\url{https://doi.org/10.1214/25-EJP1384}. arXiv:2405.19898
+\bibitem{DE} DannyExperiments, \emph{Almost every finite Markov kernel coalesces under every grand coupling}, preprint, version 1.0.0, Zenodo, 2026.
+\url{https://doi.org/10.5281/zenodo.24572905}
+\bibitem{DR} D.~D'Angeli and E.~Rodaro, \emph{On totally synchronizing graphs}, preprint, 2026. arXiv:2607.17335
+\bibitem{Friedman} J.~Friedman, \emph{On the road coloring problem}, Proc. Amer. Math. Soc. 110 (1990), no.~4, 1133--1135. \url{https://doi.org/10.1090/S0002-9939-1990-0953004-8}
+\bibitem{GH1} G.~R.~Grimmett and M.~Holmes, \emph{Non-coupling from the past}, in: In and Out of Equilibrium 3: Celebrating Vladas Sidoravicius, Progress in Probability 77,
+Birkh\"auser, Cham, 2021, 471--485. \url{https://doi.org/10.1007/978-3-030-60754-8_22}. arXiv:1907.05605
+\bibitem{GH2} G.~R.~Grimmett and M.~Holmes, \emph{Coalescence in Markov chains}, J. Theoret. Probab. 39 (2026), no.~3, article 49.
+\url{https://doi.org/10.1007/s10959-026-01500-w}. Numbers of statements refer to arXiv:2510.13572v2
+\bibitem{GP} V.~V.~Gusev and E.~V.~Pribavkina, \emph{On synchronizing colorings and the eigenvectors of digraphs}, in: 41st International Symposium on Mathematical Foundations of
+Computer Science (MFCS 2016), LIPIcs 58, 2016, 48:1--48:14. \url{https://doi.org/10.4230/LIPIcs.MFCS.2016.48}
+\bibitem{Kabbash} L.~Kabbash, \emph{Coalescence-class cardinalities in finite grand couplings need not be deterministic}, GitHub release v1.0.0-rc.2, July 21, 2026.
+\url{https://github.com/lukekabbash/finite-grand-couplings/releases/tag/v1.0.0-rc.2}
+\bibitem{Karp} R.~M.~Karp, \emph{Reducibility among combinatorial problems}, in: Complexity of Computer Computations, Plenum Press, New York, 1972, 85--103.
+\url{https://doi.org/10.1007/978-1-4684-2001-2_9}
+\bibitem{Luongo} P.~Luongo, \emph{On the number and sizes of coalescence classes in finite Markov chains}, preprint, 2026. arXiv:2612.29619v1
+\bibitem{Shmalo} Y.~Shmalo, \emph{Almost every finite Markov chain has only coalescing grand couplings}, preprint, version 4, Zenodo, 2026.
+\url{https://doi.org/10.5281/zenodo.24991582}
+\bibitem{Steinberg} B.~Steinberg, \emph{A theory of transformation monoids: combinatorics and representation theory}, Electron. J. Combin. 17 (2010), no.~1, Research Paper 164.
+\url{https://doi.org/10.37236/436}. Numbers of statements refer to arXiv:1004.2982
+\bibitem{Yano} K.~Yano, \emph{Random walk in a finite directed graph subject to a road coloring}, J. Theoret. Probab. 26 (2013), no.~1, 259--283.
+\url{https://doi.org/10.1007/s10959-011-0398-8}. arXiv:1005.0079
+\end{thebibliography}
+
+\clearpage
+\section*{Notation}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+$S$, $n$ & finite state space and its number of elements & \cref{sec:intro}\\
+$P$, $\pi$ & irreducible stochastic matrix and its invariant law & \cref{sec:intro}\\
+$P_n$ & the $n\times n$ matrix with all entries $1/n$ & \cref{sec:intro}\\
+$\mu$, $\cL_P$ & a grand coupling of $P$; the set of all of them & \cref{sec:intro}\\
+$F_t$, $G_t$, $X^i_t$ & independent random maps, their composition, the trajectory from $i$ & \cref{sec:intro}\\
+$k(\mu)$, $K(P)$ & number of coalescence classes; the set of its values over $\cL_P$ & \cref{sec:intro}\\
+$\one_B$, $\one$ & indicator of $B\subseteq S$; the constant function $1$ & \cref{sec:intro}\\
+$f^{-1}Q$ & partition into the nonempty preimages of the blocks of $Q$ & \cref{sec:intro}\\
+$\cG(\cQ)$, $\cL_P(\cQ)$ & maps that pull $\cQ$ back into itself; couplings supported on them & \cref{sec:intro}\\
+$\Sigma_E$, $M_f$ & semigroup generated by a set $E$ of maps; the $0/1$ matrix of $f$ & \cref{sec:two}\\
+$\rank g$, $\ker g$ & number of image points of $g$; partition into its fibres & \cref{sec:rank}\\
+$\Sigma$ & semigroup generated by $\supp\mu$ & \cref{sec:rank}\\
+$\cA$, $\cQ$ & images and kernels of the maps of least rank in $\Sigma$ & \cref{sec:rank}\\
+$U$ & span of the indicators of the blocks of the partitions in $\cQ$ & \cref{lem:space}\\
+$S_r$, $d$ & cyclic classes and period of $P$ & \cref{sec:given}\\
+$\Aff_k$ & $k\times k$ matrices with all row and column sums $1$ & \cref{sec:occur}, Step 1\\
+$L_j$, $M$ & generic doubly stochastic matrices and their product matrix & \cref{sec:occur}, Step 2\\
+$N$, $\upsilon$ & number of points of the grid; its uniform law & \cref{sec:occur}, Step 2\\
+$C_{j,s}$, $\cF_j$ & the set $\{x_j=s\}$; functions of $x_j$ only & \cref{sec:occur}, Step 2\\
+$H$, $w$, $h$, $\eps$ & vectors with zero marginals, one of them, $h=w-wM$, a small number & \cref{sec:occur}, Step 2\\
+$U_j$ & span of the blocks that are cylinders in coordinate $j$ & \cref{sec:occur}, Step 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

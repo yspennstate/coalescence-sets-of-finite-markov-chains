@@ -1,0 +1,6 @@
+random couplings: Lemmas 7-9 and Theorem 2(a) hold in 200 cases; 268 skipped
+  number of cases by (n, k): {(4, 1): 63, (4, 2): 11, (4, 3): 6, (4, 4): 2, (5, 1): 59, (5, 2): 1, (5, 3): 3, (5, 4): 4, (6, 1): 47, (6, 3): 3, (6, 4): 1}
+four states: P has the stated images and all 16 maps that preserve the family give sum 0
+grid example: L1 and L2 generic, P positive with least entry 137/66240
+  sets of mass 1/k, all cylinders, by k: {2: 6, 3: 3, 4: 4}
+all checks passed
