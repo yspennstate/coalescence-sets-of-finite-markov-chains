@@ -1,5 +1,7 @@
 # Which sets of integers are coalescence sets of finite Markov chains?
 
+Zenodo: [doi:10.5281/zenodo.25627066](https://doi.org/10.5281/zenodo.25627066) (all versions).
+
 Yitzchak Shmalo
 
 For an irreducible stochastic matrix P on a finite set, K(P) is the set of numbers of classes into which
