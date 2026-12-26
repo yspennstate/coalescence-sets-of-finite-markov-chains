@@ -15,7 +15,7 @@ for a given P remains open.
 ## Contents
 
 - `paper.tex`: the paper.
-- `paper.pdf`: the compiled paper.
+- [`paper.pdf`](paper.pdf): the compiled paper.
 - `check.py`: exact checks of the two examples and of the lemmas on random couplings.
 - `check_output.txt`: its output.
 
